@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import LogoMarquee from "@/components/ui/logo-marquee"
+import Tesseract from "@/components/ui/tesseract"
 
 /**
  * Molten Ink Template
@@ -22,6 +24,14 @@ import * as React from "react"
  */
 
 const SITE = "https://kedhar-components.pages.dev/molten-ink-template/"
+/** Images are loaded from public/images/ first; if a file is missing the hosted copy is used. */
+const IMG = import.meta.env.BASE_URL + "images/"
+const useHosted = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const t = e.currentTarget
+  if (t.dataset.fb) return
+  t.dataset.fb = "1"
+  t.src = SITE + (t.src.split("/").pop() || "")
+}
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=Caveat:wght@700&display=swap"
 
 export type MoltenWork = { image: string; title: string; kind: string; year: string; tile: string; ink?: string }
@@ -58,7 +68,7 @@ const TITLES = ["E-Commerce Store", "A to Zee Company Website", "CRM Software", 
 const CV_URL = import.meta.env.BASE_URL + "Muhammad_Hassan_Jaffer_CV.pdf"
 
 const DEFAULT_WORKS: MoltenWork[] = Array.from({ length: 12 }, (_, i) => ({
-  image: SITE + "gadget-" + String(i + 1).padStart(2, "0") + ".webp",
+  image: IMG + "gadget-" + String(i + 1).padStart(2, "0") + ".webp",
   title: TITLES[i],
   kind: KINDS[i],
   year: "",
@@ -317,7 +327,7 @@ const CSS =
   ".mit-script{font-family:Caveat,'Segoe Script','Brush Script MT',cursive;font-weight:700;font-size:clamp(70px,15.5vw,260px);letter-spacing:-.02em;line-height:.7;padding:0 .14em;margin:0 -.14em;-webkit-mask-image:linear-gradient(90deg,#000 var(--w,0%),transparent calc(var(--w,0%) + 6%));mask-image:linear-gradient(90deg,#000 var(--w,0%),transparent calc(var(--w,0%) + 6%))}" +
   ".mit-tag{margin:calc(clamp(64px,15vw,250px) * .26 + 8px) 0 0;font-size:10px;font-weight:600;letter-spacing:.16em;line-height:1.4;text-transform:uppercase;opacity:.7}" +
   ".mit-inkc{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}" +
-  ".mit-gadget{position:absolute;z-index:3;left:50%;top:56%;width:clamp(150px,19vw,300px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}" +
+  ".mit-gadget{position:absolute;z-index:3;left:50%;top:56%;width:clamp(230px,30vw,460px);aspect-ratio:1;pointer-events:none;transform:translate(-50%,-50%)}" +
   ".mit-cue{position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:9px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}" +
   ".mit-reel{position:relative;height:200svh}" +
   ".mit-reel-pin{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}" +
@@ -399,7 +409,7 @@ export function MoltenInkTemplate({
   const inkRef = React.useRef(null as HTMLCanvasElement | null)
   const nameRef = React.useRef(null as HTMLSpanElement | null)
   const scriptRef = React.useRef(null as HTMLSpanElement | null)
-  const gadgetRef = React.useRef(null as HTMLImageElement | null)
+  const gadgetRef = React.useRef(null as HTMLDivElement | null)
   const reelRef = React.useRef(null as HTMLElement | null)
   const reelCardRef = React.useRef(null as HTMLDivElement | null)
   const reelImgRef = React.useRef(null as HTMLImageElement | null)
@@ -423,7 +433,7 @@ export function MoltenInkTemplate({
     let t0 = -1
     const now = () => performance.now() / 1000
     const clock = () => (t0 < 0 ? 0 : skip ? 99 : now() - t0)
-    const pics = [gadgetRef.current, reelImgRef.current].filter(Boolean) as HTMLImageElement[]
+    const pics = [reelImgRef.current].filter(Boolean) as HTMLImageElement[]
     const ready = Promise.all(
       pics.map((im) => (im.complete ? Promise.resolve() : new Promise<void>((r) => ((im.onload = () => r()), (im.onerror = () => r()))))),
     )
@@ -527,7 +537,7 @@ export function MoltenInkTemplate({
       gd.style.width = ""
       const hr = hero.getBoundingClientRect()
       const cs = getComputedStyle(gd)
-      const ratio = 880 / 558
+      const ratio = 1
       let w = parseFloat(cs.width)
       const cy = parseFloat(cs.top)
       const tr = tag.getBoundingClientRect()
@@ -896,7 +906,9 @@ export function MoltenInkTemplate({
         <p className="mit-tag">{tagline}</p>
         </div>
         <canvas ref={inkRef} className="mit-inkc" aria-hidden="true" />
-        <img ref={gadgetRef} className="mit-gadget" src={SITE + "console.webp"} alt="" width={558} height={880} style={{ opacity: 0 }} />
+        <div ref={gadgetRef} className="mit-gadget" aria-hidden="true" style={{ opacity: 0 }}>
+          <Tesseract />
+        </div>
         <div className="mit-cue" aria-hidden="true">
           <svg width="40" height="70" viewBox="0 0 40 70">
             <line x1="20" y1="0" x2="20" y2="44" stroke="#0d0d0d" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />
@@ -906,10 +918,14 @@ export function MoltenInkTemplate({
         </div>
       </header>
 
+      <section aria-label="Tech stack">
+        <LogoMarquee />
+      </section>
+
       <section ref={reelRef} className="mit-reel" aria-label="Showreel">
         <div className="mit-reel-pin">
           <div ref={reelCardRef} className="mit-reel-card">
-            <img ref={reelImgRef} src={SITE + "reel.webp"} alt="" width={1536} height={1024} />
+            <img ref={reelImgRef} src={IMG + "reel.webp"} onError={useHosted} alt="" width={1536} height={1024} />
             <div className="mit-reel-cap">
               <small>Portfolio 2026</small>
               <b>Intelligence, engineered.</b>
@@ -939,7 +955,7 @@ export function MoltenInkTemplate({
         <ul className="mit-grid">
           {works.map((w, i) => (
             <li key={i} className="mit-card" data-card="">
-              <img src={w.image} alt="" width={640} height={640} loading="lazy" />
+              <img src={w.image} onError={useHosted} alt="" width={640} height={640} loading="lazy" />
               <div className="mit-meta">
                 <span>{w.title}</span>
                 <span>
@@ -960,13 +976,13 @@ export function MoltenInkTemplate({
             {signFirst.slice(0, -1)}
             <span className="mit-gl">
               {signFirst.slice(-1)}
-              <img className="mit-glove" src={SITE + "glove.webp"} alt="" width={433} height={848} loading="lazy" />
+              <img className="mit-glove" src={IMG + "glove.webp"} onError={useHosted} alt="" width={433} height={848} loading="lazy" />
             </span>
             {signRest ? " " + signRest : ""}
           </b>
         </h2>
         <div className="mit-foot-row">
-          <a href={"mailto:" + email}>{email}</a>
+          <a href={"mailto:" + email} style={{ textTransform: "none", letterSpacing: ".02em" }}>{email}</a>
           <a href={"tel:" + phone.replace(/[^\d+]/g, "")}>{phone}</a>
           <span>© 2026 Muhammad Hassan Jaffer</span>
         </div>
